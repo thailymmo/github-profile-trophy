@@ -3,7 +3,6 @@ import { CONSTANTS, parseParams } from "../src/utils.ts";
 import { COLORS, Theme } from "../src/theme.ts";
 import { Error400 } from "../src/error_page.ts";
 import "@std/dotenv/load";
-import { staticRenderRegeneration } from "../src/StaticRenderRegeneration/index.ts";
 import { GithubRepositoryService } from "../src/Repository/GithubRepository.ts";
 import { GithubApiService } from "../src/Services/GithubApiService.ts";
 import { ServiceError } from "../src/Types/index.ts";
@@ -28,13 +27,17 @@ const defaultHeaders = new Headers(
   },
 );
 
-export default (request: Request) =>
-  staticRenderRegeneration(request, {
-    revalidate: CONSTANTS.REVALIDATE_TIME,
-    headers: defaultHeaders,
-  }, function (req: Request) {
-    return app(req);
-  });
+export default async (request: Request): Promise<Response> => {
+  try {
+    return await app(request);
+  } catch (error) {
+    console.error("GitHub Profile Trophy handler failed:", error);
+    return new Response("Internal Server Error", {
+      status: 500,
+      headers: new Headers({ "Content-Type": "text/plain; charset=utf-8" }),
+    });
+  }
+};
 
 async function app(req: Request): Promise<Response> {
   const params = parseParams(req);
